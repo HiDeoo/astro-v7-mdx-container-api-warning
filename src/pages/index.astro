@@ -1,0 +1,23 @@
+---
+import { getContainerRenderer as mdxContainerRenderer } from '@astrojs/mdx/container-renderer'
+import { experimental_AstroContainer as AstroContainer } from 'astro/container'
+import { loadRenderers } from 'astro:container'
+import type { CollectionEntry } from 'astro:content'
+import { getEntry } from 'astro:content'
+import { render } from 'astro:content'
+
+const renderers = await loadRenderers([mdxContainerRenderer()])
+const container = await AstroContainer.create({ renderers })
+
+async function renderEntryToString(entry: CollectionEntry<'blog'>) {
+  const { Content } = await render(entry)
+  return container.renderToString(Content)
+}
+
+const entry = await getEntry('blog', 'test')
+if (!entry) throw new Error('Entry not found')
+
+const html = await renderEntryToString(entry)
+---
+
+{html}
